@@ -1,0 +1,67 @@
+HELP.md
+build/
+target/
+/target
+target_test-classes/
+bin/
+!**/src/main/**/target/
+!**/src/test/**/target/
+*.class
+*.log
+hs_err_pid*
+replay_pid*
+jacoco.exec
+*.pid
+*.tmp
+ops/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+*.env
+.env
+!.env.example
+!*.example
+
+# Ignore private pem
+**/keys/private.pem
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+outputs.env
+github-policy.json
+# Local infra credentials - never commit real values, only *.example templates
+infra/config.env
+infra/secrets.env
+infra/supabase.env
+infra/wompi.env
+infra/dns-sync/.build/
+infra/terraform/terraform.tfvars
+infra/terraform/imports.local.tf
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.*
+infra/terraform/.terraform/
+.env.local
+.bench/

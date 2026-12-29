@@ -1,0 +1,205 @@
+spring:
+  config:
+    # Load ignored local secrets/config for `./mvnw spring-boot:run` as well as
+    # Docker environments. Real process environment variables still override it.
+    import: optional:file:.env[.properties]
+  application:
+    name: BFlowStudio
+  lifecycle:
+    timeout-per-shutdown-phase: 25s
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:bflow}?sslmode=${DB_SSL_MODE:disable}&prepareThreshold=0
+    username: ${DB_USER:postgres}
+    password: ${DB_PASSWORD:postgres}
+    driver-class-name: ${DB_DRIVER:org.postgresql.Driver}
+    hikari:
+      connection-timeout: 30000
+      idle-timeout: 30000
+      max-lifetime: 600000
+      keepalive-time: 180000
+      maximum-pool-size: 10
+      minimum-idle: 2
+  jpa:
+    open-in-view: false
+    format-sql: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          batch_size: 25
+        order_inserts: true
+        order_updates: true
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    fail-on-missing-locations: true
+    validate-migration-naming: true
+    validate-on-migrate: true
+    clean-disabled: true
+  servlet:
+    multipart:
+      max-file-size: ${MULTIPART_MAX_FILE_SIZE:10MB}
+      max-request-size: ${MULTIPART_MAX_REQUEST_SIZE:11MB}
+  thymeleaf:
+    prefix: classpath:/templates/email/
+  mvc:
+    throw-exception-if-no-handler-found: true
+  web:
+    resources:
+      add-mappings: false
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${COGNITO_ISSUER_URI}
+  data:
+    jpa:
+      repositories:
+        bootstrap-mode: lazy
+
+server:
+  port: ${PORT:8080}
+  address: 0.0.0.0
+  shutdown: graceful
+  servlet:
+    context-path: /
+  tomcat:
+    accesslog:
+      enabled: true
+      directory: /dev
+      prefix: stdout
+      suffix: ''
+      file-date-format: ''
+      rotate: false
+      buffered: false
+      pattern: '{"type":"access","method":"%m","path":"%U","status":%s,"us":%D}'
+
+app:
+  base-url: ${BASE_URL:http://localhost:8080}
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  security:
+    auth-error-log-throttle-seconds: ${AUTH_ERROR_LOG_THROTTLE_SECONDS:60}
+  auth:
+    cognito-client-id: ${COGNITO_WEB_CLIENT_ID:ijaq5ej2a05pjerccifrrscaa}
+    refresh-token-validity: ${COGNITO_WEB_REFRESH_TOKEN_VALIDITY:5d}
+    cookies-secure: ${AUTH_SESSION_COOKIES_SECURE:true}
+    allowed-origins: ${AUTH_SESSION_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,https://bflow-2why.onrender.com,https://www.bflow-studio.com}
+  storage:
+    allowed-content-types: ${STORAGE_ALLOWED_CONTENT_TYPES:image/jpeg,image/png,application/pdf}
+    presign-duration-minutes: ${STORAGE_PRESIGN_DURATION_MINUTES:15}
+    download-presign-duration-minutes: ${STORAGE_DOWNLOAD_PRESIGN_DURATION_MINUTES:15}
+    avatar-max-file-size-bytes: ${AVATAR_MAX_FILE_SIZE_BYTES:2097152}
+  ocr:
+    request-poll-wait-seconds: ${OCR_REQUEST_POLL_WAIT_SECONDS:20}
+    result-poll-wait-seconds: ${OCR_RESULT_POLL_WAIT_SECONDS:20}
+    poll-max-messages: ${OCR_POLL_MAX_MESSAGES:5}
+    poll-error-backoff-seconds: ${OCR_POLL_ERROR_BACKOFF_SECONDS:5}
+  email:
+    logo-url: ${LOGO_URL}
+
+aws:
+  region: ${AWS_REGION}
+  ses:
+    from: ${AWS_SES_FROM_EMAIL}
+  s3:
+    bucket: ${S3_BUCKET}
+    max-file-size-bytes: ${S3_MAX_FILE_SIZE_BYTES:10485760}
+  sqs:
+    receipt-ocr-requests-queue-url: ${RECEIPT_OCR_REQUESTS_QUEUE_URL}
+    receipt-ocr-results-queue-url: ${RECEIPT_OCR_RESULTS_QUEUE_URL}
+    gmail-import-queue-url: ${GMAIL_IMPORT_QUEUE_URL:}
+  sns:
+    receipt-ocr-results-topic-arn: ${RECEIPT_OCR_RESULTS_TOPIC_ARN}
+  textract:
+    sns-role-arn: ${TEXTRACT_SNS_ROLE_ARN}
+  gmail:
+    client-id: ${GMAIL_CLIENT_ID:}
+    client-secret: ${GMAIL_CLIENT_SECRET:}
+  cognito:
+    user-pool-id: ${COGNITO_USER_POOL_ID}
+
+firebase:
+  enabled: ${FIREBASE_ENABLED:false}
+  project-id: ${FIREBASE_PROJECT_ID:}
+  service-account-json-base64: ${FIREBASE_SERVICE_ACCOUNT_JSON_BASE64:}
+
+security:
+  password-reset:
+    expiration-minutes: 15
+  email-verification:
+    expiration-hours: 24
+
+wompi:
+  token-url: https://id.wompi.sv/connect/token
+  base-url: https://api.wompi.sv
+  product-image-url: ${WOMPI_PRODUCT_IMAGE_URL:${LOGO_URL:}}
+  client-id: ${WOMPI_CLIENT_ID}
+  client-secret: ${WOMPI_CLIENT_SECRET}
+  app-id: ${WOMPI_CLIENT_ID}
+  api-secret: ${WOMPI_CLIENT_SECRET}
+  webhook-url: ${WOMPI_WEBHOOK_URL:https://api.bflow-studio.com/api/v1/webhooks/wompi}
+
+# Polar uses product IDs (not price IDs) for checkout sessions. Keep this
+# feature flag on Wompi until the sandbox rollout has completed.
+payment:
+  provider: ${PAYMENT_PROVIDER:wompi}
+
+polar:
+  environment: ${POLAR_ENV:sandbox}
+  access-token: ${POLAR_ACCESS_TOKEN:}
+  organization-id: ${POLAR_ORGANIZATION_ID:}
+  webhook-secret: ${POLAR_WEBHOOK_SECRET:}
+  product-id-pro-monthly: ${POLAR_PRODUCT_ID_PRO_MONTHLY:}
+  product-id-pro-yearly: ${POLAR_PRODUCT_ID_PRO_YEARLY:}
+  app-base-url: ${APP_BASE_URL:${FRONTEND_URL:http://localhost:5173}}
+
+management:
+  server:
+    port: 8081
+    address: 127.0.0.1
+    tomcat:
+      accesslog:
+        # Reuse /dev/stdout instead of creating /dev/management_stdout,
+        # which is not writable in the non-root devcontainer.
+        prefix: ""
+  info:
+    env:
+      enabled: true
+    git:
+      enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,startup
+  endpoint:
+    startup:
+      enabled: true
+    health:
+      show-details: when_authorized
+
+info:
+  app:
+    name: BFlow
+    version: 1.6.0
+    description: Finance management API
+
+support:
+  email: support@bflow-studio.com
+
+logging:
+  level:
+    root: WARN
+    bflow: INFO
+    org.springframework: WARN
+    org.springframework.web: WARN
+    org.springframework.security: WARN
+    org.hibernate: WARN
+    org.hibernate.SQL: OFF
+    org.hibernate.orm.jdbc.bind: OFF
+    com.zaxxer.hikari: WARN
+    software.amazon.awssdk: WARN
+    org.flywaydb: WARN
+  pattern:
+    level: '%5p [trace_id=%X{trace_id:-} span_id=%X{span_id:-}]'
+    dateformat: yyyy-MM-dd HH:mm:ss.SSS
